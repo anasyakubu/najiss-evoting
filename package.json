@@ -1,0 +1,20 @@
+{
+  "name": "najiss-buk-evoting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NAJISS BUK E-Voting Platform \u2014 secure online elections for NAJISS, Bayero University Kano (NAJISS / NAJISS Electoral Committee)",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "seed:admin": "npm run seed:admin --prefix server",
+    "typecheck": "npm run typecheck --prefix server && npm run build --prefix client",
+    "seed:najiss": "npm run seed:najiss --prefix server"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.1.1"
+  }
+}
