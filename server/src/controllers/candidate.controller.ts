@@ -46,15 +46,12 @@ export const createCandidate = asyncHandler(async (req: Request, res: Response) 
   }
 
   const reg = normalizeRegNumber(body.registrationNumber as string);
-  const defaultStatus = election.requireCandidateApproval
-    ? CANDIDATE_STATUS.PENDING
-    : CANDIDATE_STATUS.APPROVED;
 
   const candidate = await Candidate.create({
     ...body,
     registrationNumber: reg || undefined,
     electionId: election._id,
-    status: (body.status as string) || defaultStatus,
+    status: (body.status as string) || CANDIDATE_STATUS.APPROVED,
     createdBy: req.admin!.id,
   });
 

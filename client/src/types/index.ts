@@ -72,7 +72,7 @@ export interface Position {
 export interface Candidate {
   id: string;
   electionId: string;
-  positionId: string | { _id: string; title: string };
+  positionId: string | { id?: string; _id?: string; title: string };
   fullName: string;
   registrationNumber: string;
   department?: string;

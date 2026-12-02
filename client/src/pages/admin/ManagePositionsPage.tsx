@@ -50,7 +50,10 @@ export function ManagePositionsPage() {
     enabled: !!id,
   });
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: qk.positions(id) });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: qk.positions(id) });
+    qc.invalidateQueries({ queryKey: qk.adminElection(id) });
+  };
 
   const seed = useMutation({
     mutationFn: () => adminApi.seedPositions(id),

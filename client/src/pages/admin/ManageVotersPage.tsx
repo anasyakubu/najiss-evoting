@@ -28,7 +28,7 @@ export function ManageVotersPage() {
     queryFn: () => adminApi.studentStats(),
   });
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: qk.students(page, search, dept),
     queryFn: () => adminApi.listStudents(page, search || undefined, dept || undefined),
   });
@@ -164,13 +164,16 @@ export function ManageVotersPage() {
       </div>
 
       <div className="mt-4">
-        <DataTable
+        {isError ? <div role="alert" className="card p-5">
+          <p>Could not load the voter register.</p>
+          <button className="btn-secondary mt-3" onClick={() => refetch()}>Try again</button>
+        </div> : <DataTable
           columns={columns}
           rows={data?.data ?? []}
           loading={isLoading}
           rowKey={(s) => s.id}
           empty={{ icon: Users, title: 'No students found', description: 'Try adjusting your search or filter.' }}
-        />
+        />}
       </div>
 
       {data?.meta && (

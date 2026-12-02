@@ -19,6 +19,8 @@ import Logo from "@/assets/najiss-logo.jpg"
 
 export function HomePage() {
   const { data, isLoading, isError, refetch } = useQuery({
+    refetchInterval: 15_000,
+    refetchOnMount: "always",
     queryKey: qk.publicElections('active', 1),
     queryFn: () => publicApi.listElections('active', 1),
   });

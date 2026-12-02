@@ -39,7 +39,7 @@ On Voter sign in, enter the registration number and local government as recorded
 
 ## Nominations, Senate and results
 
-In Committee → Elections, open Candidates, choose Edit, and save the manifesto or upload the candidate's portrait. The roster leaves unsupplied student IDs, manifestos and photos blank. To add senators later, create the Senate position under Positions, choose the ballot selection limit and add candidates to that position. For separate constituency contests, create a position for each contest. Candidates enter the ballot once approved.
+In Committee → Elections, open Candidates, choose Edit, and save the manifesto or upload the candidate's portrait. The roster leaves unsupplied student IDs, manifestos and photos blank. To add senators later, create the Senate position under Positions, choose the ballot selection limit and add candidates to that position. For separate constituency contests, create a position for each contest. Committee-added candidates become Active when saved, including during a live election. For a nominee previously saved as Pending, use Candidates → Pending → Approve to place them on the ballot. Voters can open the live election, choose Vote now, select a candidate, review the ballot and submit it.
 
 For private progress, open Candidates and choose Issue progress code beside the approved nominee. Share that code privately with the candidate. They can open Candidate progress in the footer and enter the code. The page refreshes their contest every 15 seconds. Issuing a new code replaces the old one. The public Results page follows the committee's live and final publication settings. Upcoming offices without nominees appear as Vacant in results.
 

@@ -50,6 +50,7 @@ export function StudentImportPage() {
     onSuccess: (res) => {
       setOutcome(res);
       setStage('done');
+      qc.invalidateQueries({ queryKey: ['students'] });
       qc.invalidateQueries({ queryKey: qk.importHistory() });
       qc.invalidateQueries({ queryKey: qk.studentStats() });
       toast.success('Import complete.');

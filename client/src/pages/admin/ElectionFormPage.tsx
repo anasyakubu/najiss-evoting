@@ -21,7 +21,6 @@ const schema = z
     registrationEnabled: z.boolean(),
     votingEnabled: z.boolean(),
     liveResultsEnabled: z.boolean(),
-    requireCandidateApproval: z.boolean(),
     seedDefaultPositions: z.boolean().optional(),
   })
   .refine((d) => new Date(d.endDateTime) > new Date(d.startDateTime), {
@@ -64,7 +63,6 @@ export function ElectionFormPage({ mode }: { mode: 'create' | 'edit' }) {
       registrationEnabled: true,
       votingEnabled: true,
       liveResultsEnabled: false,
-      requireCandidateApproval: true,
       seedDefaultPositions: true,
     },
   });
@@ -81,7 +79,6 @@ export function ElectionFormPage({ mode }: { mode: 'create' | 'edit' }) {
         registrationEnabled: e.registrationEnabled,
         votingEnabled: e.votingEnabled,
         liveResultsEnabled: e.liveResultsEnabled,
-        requireCandidateApproval: e.requireCandidateApproval,
       });
     }
   }, [existing, reset]);
@@ -97,7 +94,6 @@ export function ElectionFormPage({ mode }: { mode: 'create' | 'edit' }) {
         registrationEnabled: values.registrationEnabled,
         votingEnabled: values.votingEnabled,
         liveResultsEnabled: values.liveResultsEnabled,
-        requireCandidateApproval: values.requireCandidateApproval,
         ...(isEdit ? {} : { seedDefaultPositions: values.seedDefaultPositions }),
       };
       return isEdit ? adminApi.updateElection(id, body) : adminApi.createElection(body);
@@ -120,7 +116,6 @@ export function ElectionFormPage({ mode }: { mode: 'create' | 'edit' }) {
     { name: 'registrationEnabled', label: 'Allow voter registration', help: 'Students can register accounts for this election.' },
     { name: 'votingEnabled', label: 'Allow voting', help: 'Master switch — voting is possible when the election is active.' },
     { name: 'liveResultsEnabled', label: 'Show live results', help: 'Publish provisional results while voting is open.' },
-    { name: 'requireCandidateApproval', label: 'Require candidate approval', help: 'Candidates must be approved before appearing on the ballot.' },
   ];
 
   return (

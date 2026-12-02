@@ -39,7 +39,7 @@ const candidateSchema = new Schema<CandidateDoc>(
     status: {
       type: String,
       enum: Object.values(CANDIDATE_STATUS),
-      default: CANDIDATE_STATUS.PENDING,
+      default: CANDIDATE_STATUS.APPROVED,
       index: true,
     },
     displayOrder: { type: Number, default: 0 },

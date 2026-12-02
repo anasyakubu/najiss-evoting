@@ -50,7 +50,7 @@ export const CANDIDATE_STATUS_META: Record<
   { label: string; tone: 'green' | 'gold' | 'charcoal' | 'red' }
 > = {
   pending: { label: 'Pending', tone: 'gold' },
-  approved: { label: 'Approved', tone: 'green' },
+  approved: { label: 'Active', tone: 'green' },
   rejected: { label: 'Rejected', tone: 'red' },
   withdrawn: { label: 'Withdrawn', tone: 'charcoal' },
 };
@@ -64,6 +64,6 @@ export function initials(name: string): string {
     .join('');
 }
 
-export function positionId(pid: string | { _id: string }): string {
-  return typeof pid === 'string' ? pid : pid._id;
+export function positionId(pid: string | { id?: string; _id?: string } | null): string {
+  return typeof pid === 'string' ? pid : (pid?.id ?? pid?._id ?? '');
 }

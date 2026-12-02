@@ -20,6 +20,8 @@ export function ElectionsPage() {
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isError, refetch } = useQuery({
+    refetchInterval: 15_000,
+    refetchOnMount: "always",
     queryKey: qk.publicElections(status, page),
     queryFn: () => publicApi.listElections(status || undefined, page),
   });

@@ -47,20 +47,28 @@ export function ManageCandidatesPage() {
   const [editing, setEditing] = useState<Candidate | null>(null);
   const [deleting, setDeleting] = useState<Candidate | null>(null);
 
-  const { data: election, isLoading: le } = useQuery({
+  const { data: election, isLoading: le, isError: electionError, refetch: reloadElection } = useQuery({
     queryKey: qk.adminElection(id),
     queryFn: () => adminApi.getElection(id),
     enabled: !!id,
   });
 
-  const { data: candidates, isLoading: lc } = useQuery({
+  const { data: candidates, isLoading: lc, isError: candidatesError, refetch: reloadCandidates } = useQuery({
     queryKey: qk.candidates(id, filter),
     queryFn: () => adminApi.listCandidates(id, filter || undefined),
     enabled: !!id,
   });
 
   const positions = election?.positions ?? [];
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['candidates', id] });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['candidates', id] });
+    qc.invalidateQueries({ queryKey: qk.adminElection(id) });
+    qc.invalidateQueries({ queryKey: qk.dashboard() });
+    if (election) {
+      qc.invalidateQueries({ queryKey: qk.publicElection(election.election.slug) });
+      qc.invalidateQueries({ queryKey: qk.ballot(election.election.slug) });
+    }
+  };
 
   const approve = useMutation({
     mutationFn: (cid: string) => adminApi.approveCandidate(cid),
@@ -101,10 +109,15 @@ export function ManageCandidatesPage() {
 
   if (le) return <FullPageSpinner />;
 
+  if (candidatesError || electionError) return <div role="alert" className="card p-5">
+    <p>Could not load the candidates for this election.</p>
+    <button className="btn-secondary mt-3" onClick={() => { reloadElection(); reloadCandidates(); }}>Try again</button>
+  </div>;
+
   const FILTERS = [
     { key: '', label: 'All' },
     { key: 'pending', label: 'Pending' },
-    { key: 'approved', label: 'Approved' },
+    { key: 'approved', label: 'Active' },
     { key: 'rejected', label: 'Rejected' },
   ];
 
@@ -215,7 +228,7 @@ export function ManageCandidatesPage() {
           onClose={() => setModalOpen(false)}
           onSaved={() => {
             invalidate();
-            setModalOpen(false);
+            setFilter('');
           }}
         />
       )}
@@ -366,13 +379,14 @@ function CandidateFormModal({
 
   const save = useMutation({
     mutationFn: (values: Form) =>
-      isEdit
-        ? adminApi.updateCandidate(candidate!.id, values)
+      savedCandidate
+        ? adminApi.updateCandidate(savedCandidate.id, values)
         : adminApi.createCandidate(electionId, values),
     onSuccess: (c) => {
       setSavedCandidate(c as Candidate);
-      toast.success(isEdit ? 'Candidate updated.' : 'Candidate added.');
-      if (isEdit) onSaved();
+      toast.success(savedCandidate ? 'Candidate updated.' : 'Candidate added and active.');
+      onSaved();
+      if (isEdit) onClose();
     },
     onError: (e) => toast.error(apiErrorMessage(e, 'Save failed')),
   });

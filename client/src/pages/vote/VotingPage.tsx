@@ -45,6 +45,8 @@ export function VotingPage() {
   );
 
   const { data, isLoading, isError, error } = useQuery({
+    refetchInterval: 15_000,
+    refetchOnMount: "always",
     queryKey: qk.ballot(slug),
     queryFn: () => voteApi.getBallot(slug),
     enabled: !!slug,

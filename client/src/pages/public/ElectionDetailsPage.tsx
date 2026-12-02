@@ -19,6 +19,8 @@ export function ElectionDetailsPage() {
   );
 
   const { data, isLoading, isError } = useQuery({
+    refetchInterval: 15_000,
+    refetchOnMount: "always",
     queryKey: qk.publicElection(slug),
     queryFn: () => publicApi.getElection(slug),
     enabled: !!slug,

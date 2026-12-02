@@ -46,7 +46,7 @@ const electionSchema = new Schema<ElectionDoc>(
     finalResultsPublished: { type: Boolean, default: false },
     registrationEnabled: { type: Boolean, default: true },
     votingEnabled: { type: Boolean, default: true },
-    requireCandidateApproval: { type: Boolean, default: true },
+    requireCandidateApproval: { type: Boolean, default: false },
 
     instructions: { type: String },
     eligibleDepartments: { type: [String], default: [] },
