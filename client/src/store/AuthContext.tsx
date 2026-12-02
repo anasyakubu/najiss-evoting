@@ -6,6 +6,7 @@ interface AuthState {
   admin: AdminUser | null;
   student: StudentUser | null;
   loading: boolean;
+  sessionErrors: { student: boolean; admin: boolean };
 }
 
 interface AuthContextValue extends AuthState {
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [student, setStudent] = useState<StudentUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [sessionErrors, setSessionErrors] = useState({ admin: false, student: false });
   // On load, silently probe both sessions (cookies) so refreshes stay signed in.
   useEffect(() => {
     let active = true;
@@ -41,6 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       if (adminRes.status === 'fulfilled') setAdmin(adminRes.value.admin);
       if (studentRes.status === 'fulfilled') setStudent(studentRes.value.student);
+      const unavailable = (result: PromiseSettledResult<unknown>) =>
+        result.status === 'rejected' && !(result.reason instanceof ApiError && result.reason.status === 401);
+      setSessionErrors({ admin: unavailable(adminRes), student: unavailable(studentRes) });
       setLoading(false);
     })();
     return () => {
@@ -50,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginAdmin = async (username: string, password: string) => {
     const res = await api.post<{ admin: AdminUser }>('/auth/admin/login', { username, password });
+    setSessionErrors(e => ({ ...e, admin: false }));
     setAdmin(res.admin);
   };
 
@@ -67,11 +73,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       identifier,
       ...(useLga ? { lga: password } : { password }),
     });
+    setSessionErrors(e => ({ ...e, student: false }));
     setStudent(res.student);
   };
 
   const registerStudent: AuthContextValue['registerStudent'] = async (payload) => {
     const res = await api.post<{ student: StudentUser }>('/auth/student/register', payload);
+    setSessionErrors(e => ({ ...e, student: false }));
     setStudent(res.student);
   };
 
@@ -98,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       admin,
       student,
       loading,
+      sessionErrors,
       loginAdmin,
       logoutAdmin,
       loginStudent,
@@ -105,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logoutStudent,
       refreshStudent,
     }),
-    [admin, student, loading],
+    [admin, student, loading, sessionErrors],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

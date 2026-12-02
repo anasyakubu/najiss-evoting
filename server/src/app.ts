@@ -44,7 +44,10 @@ export function createApp(): Application {
     app.use('/uploads', express.static(localUploadDir));
   }
 
-  app.use('/api', api);
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    next();
+  }, api);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

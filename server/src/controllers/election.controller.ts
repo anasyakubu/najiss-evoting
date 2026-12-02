@@ -37,11 +37,26 @@ async function uniqueSlug(base: string, ignoreId?: string): Promise<string> {
   return slug;
 }
 
+// Serverless requests can arrive before a scheduled status update has run.
+function statusFilter(status: string, now = new Date()): Record<string, unknown> {
+  const timed = { $in: [ELECTION_STATUS.SCHEDULED, ELECTION_STATUS.ACTIVE] };
+  switch (status) {
+    case ELECTION_STATUS.ACTIVE:
+      return { status: timed, startDateTime: { $lte: now }, endDateTime: { $gte: now } };
+    case ELECTION_STATUS.SCHEDULED:
+      return { status: timed, startDateTime: { $gt: now } };
+    case ELECTION_STATUS.CLOSED:
+      return { $or: [{ status }, { status: timed, endDateTime: { $lt: now } }] };
+    default:
+      return { status };
+  }
+}
+
 // ---------- Public ----------
 export const listPublicElections = asyncHandler(async (req: Request, res: Response) => {
   const { page, limit, status } = req.query as unknown as ListQuery;
   const filter: Record<string, unknown> = { status: { $ne: ELECTION_STATUS.DRAFT } };
-  if (status && status !== ELECTION_STATUS.DRAFT) filter.status = status;
+  if (status && status !== ELECTION_STATUS.DRAFT) Object.assign(filter, statusFilter(status));
 
   const [items, total] = await Promise.all([
     Election.find(filter)
@@ -82,12 +97,12 @@ export const getPublicElection = asyncHandler(async (req: Request, res: Response
 export const listElections = asyncHandler(async (req: Request, res: Response) => {
   const { page, limit, status, search } = req.query as unknown as ListQuery;
   const filter: Record<string, unknown> = {};
-  if (status) filter.status = status;
+  if (status) Object.assign(filter, statusFilter(status));
   if (search) filter.title = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 
   const [items, total] = await Promise.all([
     Election.find(filter)
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit),
     Election.countDocuments(filter),

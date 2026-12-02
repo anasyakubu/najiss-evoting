@@ -105,7 +105,10 @@ export function ElectionFormPage({ mode }: { mode: 'create' | 'edit' }) {
     onSuccess: (election) => {
       qc.invalidateQueries({ queryKey: ['admin-elections'] });
       qc.invalidateQueries({ queryKey: qk.adminElection(id) });
-      toast.success(isEdit ? 'Election updated.' : 'Election created.');
+      qc.invalidateQueries({ queryKey: qk.dashboard() });
+      qc.invalidateQueries({ queryKey: ['public-elections'] });
+      qc.invalidateQueries({ queryKey: ['public-election'] });
+      toast.success(isEdit ? 'Election updated.' : 'Draft saved. Find it in Elections → Draft.');
       navigate(`/admin/elections/${(election as { id: string }).id}/positions`);
     },
     onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Save failed'),

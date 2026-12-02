@@ -34,6 +34,7 @@ const STATUS_FILTERS: Array<{ key: string; label: string }> = [
   { key: 'draft', label: 'Draft' },
   { key: 'scheduled', label: 'Scheduled' },
   { key: 'active', label: 'Active' },
+  { key: 'paused', label: 'Paused' },
   { key: 'closed', label: 'Closed' },
   { key: 'archived', label: 'Archived' },
 ];
@@ -50,7 +51,7 @@ export function AdminElectionsPage() {
     null,
   );
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: qk.adminElections(status, search, page),
     queryFn: () => adminApi.listElections(status || undefined, search || undefined, page),
   });
@@ -61,6 +62,9 @@ export function AdminElectionsPage() {
     onSuccess: (_d, v) => {
       qc.invalidateQueries({ queryKey: ['admin-elections'] });
       toast.success(`Election ${labelForAction(v.action)}.`);
+      qc.invalidateQueries({ queryKey: ['public-elections'] });
+      qc.invalidateQueries({ queryKey: ['public-election'] });
+      qc.invalidateQueries({ queryKey: qk.dashboard() });
       setOpenMenu(null);
     },
     onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Action failed'),
@@ -129,11 +133,16 @@ export function AdminElectionsPage() {
           <div className="card p-4">
             <SkeletonRows rows={6} />
           </div>
+        ) : isError ? (
+          <div role="alert" className="card col-span-full p-6">
+            <p>We couldn't load the elections.</p>
+            <button className="btn-secondary mt-3" onClick={() => refetch()}>Try again</button>
+          </div>
         ) : elections.length === 0 ? (
           <EmptyState
             icon={Vote}
-            title="No elections yet"
-            description="Create your first election to get started."
+            title={status || search ? "No matching elections" : "No elections yet"}
+            description={status || search ? "Try another status or search term." : "Create your first election to get started."}
             action={
               <Link to="/admin/elections/create" className="btn-primary">
                 <Plus size={18} /> New election
@@ -152,7 +161,10 @@ export function AdminElectionsPage() {
                 onLifecycle={(action) => lifecycle.mutate({ id: e.id, action })}
                 onConfirm={(action) => {
                   setConfirm({ election: e, action });
-                  setOpenMenu(null);
+                  qc.invalidateQueries({ queryKey: ['public-elections'] });
+      qc.invalidateQueries({ queryKey: ['public-election'] });
+      qc.invalidateQueries({ queryKey: qk.dashboard() });
+      setOpenMenu(null);
                 }}
               />
             ))}

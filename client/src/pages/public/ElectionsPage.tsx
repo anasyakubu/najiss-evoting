@@ -19,7 +19,7 @@ export function ElectionsPage() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: qk.publicElections(status, page),
     queryFn: () => publicApi.listElections(status || undefined, page),
   });
@@ -60,6 +60,11 @@ export function ElectionsPage() {
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
+        ) : isError ? (
+          <div role="alert" className="card col-span-full p-6">
+            <p>We couldn't load the elections.</p>
+            <button className="btn-secondary mt-3" onClick={() => refetch()}>Try again</button>
+          </div>
         ) : elections.length === 0 ? (
           <div className="sm:col-span-2 lg:col-span-3">
             <EmptyState

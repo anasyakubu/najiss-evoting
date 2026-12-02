@@ -2,17 +2,20 @@
 
 The React client and Express API use the NACOS ballot, review, confirmation, receipt and committee screens. The NAJISS count shows each office, its candidates, vote shares and outcome. The supplied slate starts in draft with 13 offices and 12 approved nominees. Its placeholder dates are seven and eight days after the first seed. Set the actual dates before publishing.
 
-## Install and seed
+## Update the existing Vercel deployment
+
+For the two existing Vercel projects, deploy server/ as the backend and client/ as the frontend. The frontend proxies /api to https://najiss-buk-api.vercel.app/api and uses same-origin HTTP-only cookies. Keep the backend project's existing MongoDB URI, database name, signing secret, and other runtime settings. This update requires no seed or migration. Redeploy both projects, sign in once on the frontend, then open Committee → Elections → All or Draft to find saved elections. Publish a draft from its More actions menu when it should be visible to voters. If the backend domain changes, update client/vercel.json. The .env files inside this private handoff contain deployment credentials.
+
+## Installation for a new database
 
 Use Node.js 22 or later and MongoDB Atlas or a MongoDB replica set. The ballot and receipt commit together in a transaction. From the extracted project root, run these PowerShell commands.
 
 ~~~powershell
 npm ci --prefix server
 npm ci --prefix client
-Copy-Item server/.env.example server/.env
 ~~~
 
-Edit server/.env. Set MONGODB_URI to your database connection, JWT_SECRET to a random secret, and SUPER_ADMIN_PASSWORD to a private password of at least 12 characters. The database name defaults to najiss-buk-election. Keep it separate from the NACOS election. Generate a JWT secret locally with this command.
+For a separate, new installation, configure its own server environment. Set MONGODB_URI to your database connection, JWT_SECRET to a random secret, and SUPER_ADMIN_PASSWORD to a private password of at least 12 characters. The database name defaults to najiss-buk-election. Keep it separate from the NACOS election. Generate a JWT secret locally with this command.
 
 ~~~powershell
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -26,7 +29,7 @@ npm run build
 
 The admin seed creates the initial committee administrator or resets that administrator's password to the environment value. The election seed fills missing records using stable identifiers and preserves existing votes, names, photos, manifestos, eligibility and dates. Run the election seed on the machine holding the private CSV. The seed reports missing local government areas through the import history.
 
-Run npm run dev:server and npm run dev:client in separate terminals. Open http://localhost:5173. Committee sign-in is at /admin/login. For deployment, serve client/dist with a single-page-app fallback and start the built API using npm start from the project root. Set NODE_ENV=production, CLIENT_URL to the HTTPS frontend origin, and PUBLIC_API_URL to the externally accessible API URL ending in /api. For separate frontend and backend hosts, set VITE_API_URL to that API URL before building the client. A same-origin /api reverse proxy can use /api for both settings.
+Run npm run dev:server and npm run dev:client in separate terminals. Open http://localhost:5173. Committee sign-in is at /admin/login. 
 
 ## Electors
 

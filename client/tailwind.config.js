@@ -12,15 +12,15 @@ export default {
           300: '#77bd86',
           400: '#489f5c',
           500: '#2f8043',
-          600: '#1f6a33', // primary
-          700: '#155528',
-          800: '#124524',
+          600: '#15624c', // primary
+          700: '#114f40',
+          800: '#103f34',
           900: '#0e3a1f',
-          950: '#062112',
+          950: '#102f26',
         },
         // Charcoal for text + admin surfaces.
         charcoal: {
-          50: '#f5f6f6',
+          50: '#faf9f5',
           100: '#e6e8e8',
           200: '#cfd3d3',
           300: '#adb3b3',
@@ -48,7 +48,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Poppins', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Spectral', 'Georgia', 'serif'],
       },
       boxShadow: {
         card: '0 1px 2px 0 rgba(16, 24, 40, 0.06), 0 1px 3px 0 rgba(16, 24, 40, 0.10)',

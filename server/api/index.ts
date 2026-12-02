@@ -9,7 +9,12 @@ const app = createApp();
 let dbReady: Promise<unknown> | null = null;
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  if (!dbReady) dbReady = connectDatabase();
+  if (!dbReady) {
+    dbReady = connectDatabase().catch(error => {
+      dbReady = null;
+      throw error;
+    });
+  }
   await dbReady;
   return (app as unknown as (req: IncomingMessage, res: ServerResponse) => void)(req, res);
 }

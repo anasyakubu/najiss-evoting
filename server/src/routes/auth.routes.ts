@@ -1,4 +1,4 @@
-import { readProgress } from '../controllers/progress.controller';
+import { readProgress, leaveProgress } from '../controllers/progress.controller';
 import { Router } from 'express';
 import * as auth from '../controllers/auth.controller';
 import { validate } from '../middleware/validate';
@@ -20,6 +20,8 @@ router.post('/admin/login', authLimiter, validate(adminLoginSchema), auth.adminL
 router.post('/admin/logout', auth.adminLogout);
 router.get('/admin/me', requireAdmin, auth.adminMe);
 
+router.get('/candidate/progress', readProgress);
+router.post('/candidate/logout', leaveProgress);
 router.post('/candidate/progress', authLimiter, readProgress);
 
 // Student

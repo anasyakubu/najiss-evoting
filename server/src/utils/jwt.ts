@@ -26,8 +26,8 @@ export function verifyToken(token: string): JwtPayload {
 export function cookieOptions(): CookieOptions {
   return {
     httpOnly: true,
-    secure: env.isProd, // requires HTTPS in production
-    sameSite: env.isProd ? 'none' : 'lax',
+    secure: env.isProd || process.env.VERCEL === '1', // requires HTTPS in production
+    sameSite: 'lax',
     maxAge: env.COOKIE_MAX_AGE_DAYS * 24 * 60 * 60 * 1000,
     path: '/',
   };
@@ -36,8 +36,8 @@ export function cookieOptions(): CookieOptions {
 export function clearCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
-    secure: env.isProd,
-    sameSite: env.isProd ? 'none' : 'lax',
+    secure: env.isProd || process.env.VERCEL === '1',
+    sameSite: 'lax',
     path: '/',
   };
 }

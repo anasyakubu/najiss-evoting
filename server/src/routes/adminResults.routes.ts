@@ -1,3 +1,5 @@
+import { validate } from '../middleware/validate';
+import { listQuerySchema } from '../validators/schemas';
 import { Router } from 'express';
 import * as results from '../controllers/results.controller';
 import * as elections from '../controllers/election.controller';
@@ -11,6 +13,6 @@ router.get('/:id', elections.getElection);
 router.get('/:id/results', results.getAdminResults);
 router.get('/:id/results/visibility', elections.previewResultsVisibility);
 router.get('/:id/export-results', results.exportResults);
-router.get('/', elections.listElections);
+router.get('/', validate(listQuerySchema, 'query'), elections.listElections);
 
 export default router;

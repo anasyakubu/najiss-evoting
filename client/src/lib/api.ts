@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE = import.meta.env.PROD ? '/api' : (import.meta.env.VITE_API_URL || '/api');
 
 export interface ApiErrorShape {
   code: string;
@@ -47,13 +47,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     signal,
   });
 
-  // Some endpoints (CSV export) return non-JSON.
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    if (!res.ok) {
-      throw new ApiError(res.status, { code: 'ERROR', message: res.statusText });
-    }
-    return (await res.text()) as unknown as T;
+  if (!res.headers.get('content-type')?.includes('application/json')) {
+    throw new ApiError(res.ok ? 502 : res.status, {
+      code: 'API_UNAVAILABLE',
+      message: 'The election server could not answer. Please try again.',
+    });
   }
 
   const json = await res.json();

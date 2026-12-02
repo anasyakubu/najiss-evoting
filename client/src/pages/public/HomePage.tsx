@@ -18,7 +18,7 @@ import { BrandMark } from '@/components/Brand';
 import Logo from "@/assets/najiss-logo.jpg"
 
 export function HomePage() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: qk.publicElections('active', 1),
     queryFn: () => publicApi.listElections('active', 1),
   });
@@ -27,35 +27,18 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="border-b border-green-900/20 bg-green-800 text-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-          <div className="flex items-center gap-2 text-green-200">
-            <div className="rounded-md bg-white p-1">
-              {/* <BrandMark size={28} /> */}
-              <img src={Logo} alt='NAJISS BUK' className='w-16' />
+      <section className="election-masthead">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:grid-cols-[1fr_auto] sm:py-16">
+          <div>
+            <p className="text-sm font-semibold text-green-800">NAJISS · Independent Electoral Committee</p>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-green-950 sm:text-6xl">NAJISS BUK elections</h1>
+            <p className="mt-4 max-w-xl leading-relaxed text-charcoal-700">The official voting portal of the National Association of Jigawa State Students at Bayero University Kano. Sign in with your registration number and local government area to vote.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/elections" className="btn-primary">View elections <ArrowRight size={18} /></Link>
+              <Link to="/register" className="btn-secondary">Register to vote</Link>
             </div>
-            <span className="text-sm font-medium">NAJISS · Independent Electoral Committee</span>
           </div>
-          <h1 className="mt-6 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl">
-            Secure, transparent elections for NAJISS Bayero University Kano
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-green-100">
-            The official online voting portal of the National Association of Jigawa State Students,
-            Bayero University Kano. Sign in with your registration number and local government area and cast your vote
-            with confidence.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/elections" className="btn bg-white text-green-800 hover:bg-green-50">
-              View elections <ArrowRight size={18} />
-            </Link>
-            <Link
-              to="/register"
-              className="btn border border-white/40 text-white hover:bg-white/10"
-            >
-              Register to vote
-            </Link>
-          </div>
+          <img src={Logo} alt="NAJISS National Body seal" className="masthead-seal" />
         </div>
       </section>
 
@@ -78,7 +61,12 @@ export function HomePage() {
               <SkeletonCard />
               <SkeletonCard />
             </>
-          ) : active.length === 0 ? (
+          ) : isError ? (
+          <div role="alert" className="card col-span-full p-6">
+            <p>We couldn't load the elections.</p>
+            <button className="btn-secondary mt-3" onClick={() => refetch()}>Try again</button>
+          </div>
+        ) : active.length === 0 ? (
             <div className="sm:col-span-2 lg:col-span-3">
               <EmptyState
                 icon={Vote}
